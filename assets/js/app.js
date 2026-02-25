@@ -3,7 +3,7 @@ import { APP_CONFIG, StorageService } from "./storage.js";
 import { UIService } from "./ui.js";
 import { Roles } from "./roles.js";
 import { Utils } from "./utils.js";
-import { backupToCloud, restoreFromCloud } from "./firestore-backup.js";
+import { getCloudBackup } from "./firestore-backup.js";
 
 class AccountingApp {
   constructor(page) {
@@ -18,7 +18,7 @@ class AccountingApp {
     this.autoLogoutMs = null;
   }
 
-  init() {
+  async init() {
     StorageService.initialize();
     UIService.hydrateTheme();
 
@@ -30,6 +30,14 @@ class AccountingApp {
 
     this.user = AuthService.guardPage(this.page);
     if (!this.user) {
+      return;
+    }
+
+    const localDb = StorageService.getDB();
+    const cloudDb = await getCloudBackup();
+    if (cloudDb && cloudDb.meta && (!localDb.meta || !localDb.meta.updatedAt || (cloudDb.meta.updatedAt > localDb.meta.updatedAt))) {
+      StorageService.importDB(cloudDb);
+      window.location.reload();
       return;
     }
 
@@ -308,29 +316,6 @@ class AccountingApp {
         UIService.toast(error.message || "فشل استيراد الملف.", "error");
       } finally {
         event.target.value = "";
-      }
-    });
-
-    const backupCloudBtn = document.getElementById("backup-cloud-btn");
-    backupCloudBtn?.addEventListener("click", async () => {
-      try {
-        const backup = StorageService.exportDB();
-        await backupToCloud(backup);
-        UIService.toast("تم رفع النسخة الاحتياطية إلى Firestore بنجاح.", "success");
-      } catch (error) {
-        UIService.toast(error.message || "فشل رفع النسخة إلى Firestore.", "error");
-      }
-    });
-
-    const importCloudBtn = document.getElementById("import-cloud-btn");
-    importCloudBtn?.addEventListener("click", async () => {
-      try {
-        const cloudDb = await restoreFromCloud();
-        StorageService.importDB(cloudDb);
-        UIService.toast("تم استرجاع النسخة من Firestore. سيتم تحديث الصفحة.", "success");
-        setTimeout(() => window.location.reload(), 600);
-      } catch (error) {
-        UIService.toast(error.message || "فشل استرجاع النسخة من Firestore.", "error");
       }
     });
 

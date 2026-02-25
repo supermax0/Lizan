@@ -43,17 +43,17 @@ export async function backupToCloud(dbObject) {
   );
 }
 
-export async function restoreFromCloud() {
-  const ref = doc(getDbInstance(), COLLECTION, DOC_ID);
-  const snap = await getDoc(ref);
-  if (!snap.exists()) {
-    throw new Error("لا توجد نسخة سحابية محفوظة لهذا الحساب بعد.");
+export async function getCloudBackup() {
+  try {
+    const ref = doc(getDbInstance(), COLLECTION, DOC_ID);
+    const snap = await getDoc(ref);
+    if (!snap.exists()) return null;
+    const data = snap.data();
+    const json = data && data[FIELD];
+    if (typeof json !== "string") return null;
+    return JSON.parse(json);
+  } catch (_) {
+    return null;
   }
-  const data = snap.data();
-  const json = data && data[FIELD];
-  if (typeof json !== "string") {
-    throw new Error("صيغة النسخة في Firestore غير صالحة.");
-  }
-  return JSON.parse(json);
 }
 
