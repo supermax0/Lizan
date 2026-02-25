@@ -1,8 +1,14 @@
-// firest ore-backup.js
-// ربط بسيط مع Firestore للنسخ الاحتياطي / الاسترجاع فقط، بدون لمس نظام الدخول.
+// firestore-backup.js
+// مزامنة فورية مع Firestore باستخدام onSnapshot
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import {
+  getFirestore,
+  doc,
+  getDoc,
+  setDoc,
+  onSnapshot,
+} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyBkYkFIlWAe5gdPAjEqqqP6xlKF7odWspA",
@@ -31,7 +37,18 @@ const COLLECTION = "lizanBackups";
 const DOC_ID = "shared";
 const FIELD = "json";
 
+// throttle للكتابة: 3 ثوانٍ فقط بدلاً من 30
+let lastCloudWriteAt = 0;
+const WRITE_THROTTLE_MS = 3000;
+
 export async function backupToCloud(dbObject) {
+  const now = Date.now();
+  if (now - lastCloudWriteAt < WRITE_THROTTLE_MS) return;
+  lastCloudWriteAt = now;
+
+  // سجّل وقت آخر كتابة محلية لمنع الحلقة اللانهائية
+  window._lizanLastLocalWrite = now;
+
   const ref = doc(getDbInstance(), COLLECTION, DOC_ID);
   await setDoc(
     ref,
@@ -57,3 +74,39 @@ export async function getCloudBackup() {
   }
 }
 
+/**
+ * subscribeToCloudChanges
+ * يستمع لأي تغيير في Firestore ويستدعي callback(cloudDb)
+ * عند وصول بيانات أحدث من المتصفح الآخر.
+ *
+ * يتجنب الحلقة اللانهائية: إذا كان التغيير نتيجة كتابة محلية
+ * خلال آخر 8 ثوانٍ، يتم تجاهله.
+ *
+ * @param {function} callback - يُستدعى بـ (cloudDb) عند وصول تحديث خارجي
+ * @returns {function} unsubscribe - لإيقاف الاستماع
+ */
+export function subscribeToCloudChanges(callback) {
+  const ref = doc(getDbInstance(), COLLECTION, DOC_ID);
+
+  const unsubscribe = onSnapshot(ref, (snap) => {
+    if (!snap.exists()) return;
+    const data = snap.data();
+    const json = data && data[FIELD];
+    if (typeof json !== "string") return;
+
+    // تجنب الحلقة: إذا كانت الكتابة محلية خلال آخر 8 ثوانٍ نتجاهلها
+    const sinceLocalWrite = Date.now() - (window._lizanLastLocalWrite || 0);
+    if (sinceLocalWrite < 8000) return;
+
+    let cloudDb;
+    try {
+      cloudDb = JSON.parse(json);
+    } catch (_) {
+      return;
+    }
+
+    callback(cloudDb);
+  });
+
+  return unsubscribe;
+}

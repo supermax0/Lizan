@@ -3,7 +3,7 @@ import { APP_CONFIG, StorageService } from "./storage.js";
 import { UIService } from "./ui.js";
 import { Roles } from "./roles.js";
 import { Utils } from "./utils.js";
-import { getCloudBackup } from "./firestore-backup.js";
+import { getCloudBackup, subscribeToCloudChanges } from "./firestore-backup.js";
 
 class AccountingApp {
   constructor(page) {
@@ -33,6 +33,7 @@ class AccountingApp {
       return;
     }
 
+    // --- مزامنة أولية: قراءة Cloud مرة واحدة عند الدخول ---
     const localDb = StorageService.getDB();
     const cloudDb = await getCloudBackup();
     if (cloudDb && cloudDb.meta && (!localDb.meta || !localDb.meta.updatedAt || (cloudDb.meta.updatedAt > localDb.meta.updatedAt))) {
@@ -45,6 +46,20 @@ class AccountingApp {
     this.bindGlobalActions();
     this.refreshData();
     this.maybeRunAutoBackup();
+
+    // --- مزامنة مستمرة: استمع للتغييرات الفورية من المتصفحات الأخرى ---
+    this._cloudUnsubscribe = subscribeToCloudChanges((incomingCloudDb) => {
+      if (!incomingCloudDb || !incomingCloudDb.meta) return;
+      const currentDb = StorageService.getDB();
+      const cloudTime = incomingCloudDb.meta.updatedAt || "";
+      const localTime = currentDb.meta?.updatedAt || "";
+      // فقط نُطبّق إذا كانت بيانات Cloud أحدث
+      if (cloudTime <= localTime) return;
+      StorageService.importDB(incomingCloudDb);
+      this.refreshData();
+      this._rerenderCurrentPage();
+      UIService.toast("🔄 تم تحديث البيانات من جهاز آخر.", "info");
+    });
 
     if (this.page === "dashboard") {
       this.initDashboardPage();
@@ -320,7 +335,7 @@ class AccountingApp {
     });
 
     const logoutBtn = document.getElementById("logout-btn");
-    logoutBtn?.addEventListener("click", () => AuthService.logout().catch(() => {}));
+    logoutBtn?.addEventListener("click", () => AuthService.logout().catch(() => { }));
 
     // Productivity shortcuts for faster operation.
     document.addEventListener("keydown", (event) => {
@@ -455,7 +470,7 @@ class AccountingApp {
     const totalSales = Utils.round2(Utils.sumBy(filteredSales, (sale) => sale.total));
     const totalProfit = Utils.round2(
       Utils.sumBy(filteredSales, (sale) => this.calculateSaleProfit(sale)) +
-        Utils.sumBy(filteredBookings, (booking) => this.calculateBookingProfit(booking))
+      Utils.sumBy(filteredBookings, (booking) => this.calculateBookingProfit(booking))
     );
 
     const bookingsCount = filteredBookings.length;
@@ -488,10 +503,10 @@ class AccountingApp {
           this.db.sales.filter((sale) => inRange(sale.createdAt, start, end)),
           (sale) => sale.total
         ) +
-          Utils.sumBy(
-            this.db.bookings.filter((booking) => inRange(booking.createdAt, start, end)),
-            (booking) => booking.total
-          )
+        Utils.sumBy(
+          this.db.bookings.filter((booking) => inRange(booking.createdAt, start, end)),
+          (booking) => booking.total
+        )
       );
 
     const currentWeekTotal = sumForRange(weekStart, weekEnd);
@@ -537,13 +552,13 @@ class AccountingApp {
     container.innerHTML = `
       <ul class="list-reset tomorrow-bookings-list">
         ${tomorrowBookings
-          .map((booking) => {
-            const primary = booking.sessions?.[0] || {};
-            const time = primary.time ? ` ${primary.time}` : "";
-            const servicesNames = (booking.sessions || []).map((s) => s.serviceName).join("، ");
-            const employeeName = usersById.get(booking.assignedEmployeeId || booking.userId)?.name || "-";
-            const dateStr = Utils.formatDate(primary.date || booking.primarySessionDate || booking.createdAt);
-            return `
+        .map((booking) => {
+          const primary = booking.sessions?.[0] || {};
+          const time = primary.time ? ` ${primary.time}` : "";
+          const servicesNames = (booking.sessions || []).map((s) => s.serviceName).join("، ");
+          const employeeName = usersById.get(booking.assignedEmployeeId || booking.userId)?.name || "-";
+          const dateStr = Utils.formatDate(primary.date || booking.primarySessionDate || booking.createdAt);
+          return `
               <li class="tomorrow-booking-item">
                 <div class="tomorrow-booking-content">
                   <span class="tomorrow-booking-customer">${Utils.escapeHtml(booking.customerName || "-")}</span>
@@ -551,8 +566,8 @@ class AccountingApp {
                 </div>
                 <button type="button" class="btn btn-soft btn-sm" data-whatsapp-reminder data-booking-id="${Utils.escapeHtml(booking.id)}" title="إرسال تذكير واتساب">إرسال تذكير</button>
               </li>`;
-          })
-          .join("")}
+        })
+        .join("")}
       </ul>
     `;
   }
@@ -1757,7 +1772,7 @@ class AccountingApp {
     const income = Utils.round2(Utils.sumBy(sales, (sale) => sale.total) + Utils.sumBy(bookings, (booking) => booking.total));
     const grossProfit = Utils.round2(
       Utils.sumBy(sales, (sale) => this.calculateSaleProfit(sale)) +
-        Utils.sumBy(bookings, (booking) => this.calculateBookingProfit(booking))
+      Utils.sumBy(bookings, (booking) => this.calculateBookingProfit(booking))
     );
     const totalExpenses = Utils.round2(Utils.sumBy(expenses, (expense) => expense.amount));
     const netProfit = Utils.round2(grossProfit - totalExpenses);
@@ -1790,7 +1805,7 @@ class AccountingApp {
     const income = Utils.round2(Utils.sumBy(sales, (sale) => sale.total) + Utils.sumBy(bookings, (booking) => booking.total));
     const grossProfit = Utils.round2(
       Utils.sumBy(sales, (sale) => this.calculateSaleProfit(sale)) +
-        Utils.sumBy(bookings, (booking) => this.calculateBookingProfit(booking))
+      Utils.sumBy(bookings, (booking) => this.calculateBookingProfit(booking))
     );
     const totalExpenses = Utils.round2(Utils.sumBy(expenses, (expense) => expense.amount));
     const netProfit = Utils.round2(grossProfit - totalExpenses);
@@ -2015,11 +2030,10 @@ class AccountingApp {
             <td>${Utils.escapeHtml(roleLabel)}</td>
             <td>${Utils.escapeHtml(Utils.formatDate(user.createdAt, true))}</td>
             <td>
-              ${
-                isCurrent
-                  ? '<span class="muted-text">الحساب الحالي</span>'
-                  : `<button class="btn btn-danger" type="button" data-user-id="${user.id}">حذف</button>`
-              }
+              ${isCurrent
+            ? '<span class="muted-text">الحساب الحالي</span>'
+            : `<button class="btn btn-danger" type="button" data-user-id="${user.id}">حذف</button>`
+          }
             </td>
           </tr>
         `;
@@ -2211,8 +2225,8 @@ class AccountingApp {
       items.length === 0
         ? '<p class="muted-text small">لا عروض في هذه الفئة</p>'
         : items
-            .map(
-              (offer) => `
+          .map(
+            (offer) => `
             <div class="offer-item-row">
               <span class="offer-item-name">${Utils.escapeHtml(offer.title)}</span>
               <span class="offer-item-price">${Utils.formatCurrency(offer.price ?? 0)}</span>
@@ -2221,8 +2235,8 @@ class AccountingApp {
                 <button type="button" class="btn btn-danger btn-sm" data-offer-delete data-offer-id="${Utils.escapeHtml(offer.id)}">حذف</button>
               </div>
             </div>`
-            )
-            .join("");
+          )
+          .join("");
 
     return `
       <article class="offers-category-card" data-category-id="${Utils.escapeHtml(category.id)}">
@@ -2807,6 +2821,55 @@ class AccountingApp {
     });
 
     UIService.toast("تم بدء إرسال العروض عبر واتساب.", "info");
+  }
+
+  /**
+   * إعادة رسم محتوى الصفحة الحالية بدون reload كامل
+   * يُستدعى عند وصول تحديث فوري من Firestore (جهاز آخر)
+   */
+  _rerenderCurrentPage() {
+    try {
+      switch (this.page) {
+        case "dashboard":
+          this.renderDashboard();
+          break;
+        case "sales":
+          this.refreshSalesPageData?.();
+          this.renderSalesOperationsTable?.();
+          break;
+        case "inventory":
+          this.renderInventoryTable?.();
+          break;
+        case "expenses":
+          this.renderExpensesTable?.();
+          break;
+        case "reports":
+          this.renderReports?.();
+          break;
+        case "customers":
+          this.renderCustomersTable?.();
+          break;
+        case "users":
+          this.renderUsersTable?.();
+          break;
+        case "offers":
+          this.renderOffersTable?.();
+          break;
+        case "calendar":
+          this.renderCalendar?.();
+          break;
+        case "cashbox":
+          this.renderCashboxTable?.();
+          break;
+        case "logs":
+          this.renderLogsTable?.();
+          break;
+        default:
+          break;
+      }
+    } catch (_) {
+      // في حال خطأ غير متوقع لا نوقف التطبيق
+    }
   }
 }
 

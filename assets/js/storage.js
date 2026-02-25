@@ -34,10 +34,10 @@ function deepClone(value) {
 let lastCloudBackupAt = 0;
 function maybeBackupToCloud(db) {
   const now = Date.now();
-  // لا نرسل للـ Firestore أكثر من مرة كل 30 ثانية
-  if (now - lastCloudBackupAt < 30000) return;
+  // لا نرسل للـ Firestore أكثر من مرة كل 3 ثوانٍ (للمزامنة الفورية)
+  if (now - lastCloudBackupAt < 3000) return;
   lastCloudBackupAt = now;
-  backupToCloud(db).catch(() => {});
+  backupToCloud(db).catch(() => { });
 }
 
 function buildDefaultUsers() {
