@@ -2,7 +2,6 @@
 // ربط بسيط مع Firestore للنسخ الاحتياطي / الاسترجاع فقط، بدون لمس نظام الدخول.
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-import { getAuth, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -16,7 +15,6 @@ const firebaseConfig = {
 };
 
 let app;
-let auth;
 let db;
 
 function getApp() {
@@ -24,36 +22,17 @@ function getApp() {
   return app;
 }
 
-function getAuthInstance() {
-  if (!auth) auth = getAuth(getApp());
-  return auth;
-}
-
 function getDbInstance() {
   if (!db) db = getFirestore(getApp());
   return db;
 }
 
-async function ensureSignedIn() {
-  const authInstance = getAuthInstance();
-  if (authInstance.currentUser) return authInstance.currentUser;
-
-  const email = window.prompt("أدخل بريد Firebase المستخدم للنسخ السحابي:");
-  const password = window.prompt("أدخل كلمة المرور لهذا الحساب:");
-  if (!email || !password) {
-    throw new Error("تم إلغاء تسجيل الدخول إلى Firebase.");
-  }
-
-  const cred = await signInWithEmailAndPassword(authInstance, email, password);
-  return cred.user;
-}
-
 const COLLECTION = "lizanBackups";
+const DOC_ID = "shared";
 const FIELD = "json";
 
 export async function backupToCloud(dbObject) {
-  const user = await ensureSignedIn();
-  const ref = doc(getDbInstance(), COLLECTION, user.uid);
+  const ref = doc(getDbInstance(), COLLECTION, DOC_ID);
   await setDoc(
     ref,
     {
@@ -65,8 +44,7 @@ export async function backupToCloud(dbObject) {
 }
 
 export async function restoreFromCloud() {
-  const user = await ensureSignedIn();
-  const ref = doc(getDbInstance(), COLLECTION, user.uid);
+  const ref = doc(getDbInstance(), COLLECTION, DOC_ID);
   const snap = await getDoc(ref);
   if (!snap.exists()) {
     throw new Error("لا توجد نسخة سحابية محفوظة لهذا الحساب بعد.");
