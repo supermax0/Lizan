@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>الإعدادات | Lizan Accounting</title>
+    <link rel="stylesheet" href="assets/css/style.css" />
+  </head>
+  <body data-page="settings" class="app-page">
+    <div class="layout">
+      <aside id="sidebar" class="sidebar"></aside>
+
+      <div class="layout-main">
+        <header id="topbar" class="topbar"></header>
+
+        <main class="page-content stack gap-lg">
+          <section class="glass-card stack gap-md">
+            <h2>الإعدادات العامة</h2>
+
+            <form id="settings-form" class="stack gap-md">
+              <div class="grid-two">
+                <label class="field">
+                  <span>اسم المركز</span>
+                  <input id="settings-center-name" placeholder="مثال: مركز لِزان للتجميل" />
+                </label>
+
+                <label class="field">
+                  <span>اسم مختصر / سطر تحت الاسم</span>
+                  <input id="settings-center-short" placeholder="مثال: نظام محاسبي وإدارة حجوزات" />
+                </label>
+              </div>
+
+              <div class="grid-two">
+                <label class="field">
+                  <span>العملة الأساسية</span>
+                  <select id="settings-base-currency">
+                    <option value="IQD">دينار عراقي (IQD)</option>
+                    <option value="USD">دولار أمريكي (USD)</option>
+                  </select>
+                </label>
+
+                <label class="field">
+                  <span>العملة الثانوية</span>
+                  <select id="settings-secondary-currency">
+                    <option value="USD">دولار أمريكي (USD)</option>
+                    <option value="IQD">دينار عراقي (IQD)</option>
+                  </select>
+                </label>
+              </div>
+
+              <div class="grid-two">
+                <label class="field">
+                  <span>سعر الصرف (ثانوي لكل 1 أساسي)</span>
+                  <input id="settings-exchange-rate" type="number" step="0.0001" min="0" />
+                </label>
+
+                <label class="field">
+                  <span>مدة تسجيل الخروج التلقائي (دقائق)</span>
+                  <input id="settings-auto-logout-minutes" type="number" min="5" max="240" />
+                </label>
+              </div>
+
+              <div class="grid-two">
+                <label class="field">
+                  <span>النسخ الاحتياطي التلقائي</span>
+                  <select id="settings-auto-backup">
+                    <option value="off">إيقاف</option>
+                    <option value="daily">يوميًا</option>
+                    <option value="weekly">أسبوعيًا</option>
+                  </select>
+                </label>
+
+                <label class="field">
+                  <span>فرع افتراضي</span>
+                  <input id="settings-default-branch" placeholder="مثال: الفرع الرئيسي" />
+                </label>
+              </div>
+
+              <div class="stack gap-sm">
+                <h3>مظهر الواجهة</h3>
+                <div class="filters-inline">
+                  <button id="theme-toggle-btn" class="btn btn-soft" type="button" data-theme-toggle="true"></button>
+                </div>
+              </div>
+
+              <div class="stack gap-sm admin-only">
+                <h3>النسخ الاحتياطي اليدوي والاستيراد</h3>
+                <div class="filters-inline">
+                  <button id="backup-btn" class="btn btn-soft" type="button">نسخ احتياطي الآن</button>
+                  <button id="import-trigger-btn" class="btn btn-soft" type="button">استيراد بيانات</button>
+                  <input id="import-file-input" type="file" accept="application/json,.json" class="hidden" />
+                </div>
+                <div class="filters-inline">
+                  <button id="backup-cloud-btn" class="btn btn-soft" type="button">نسخ احتياطي إلى Firestore</button>
+                  <button id="import-cloud-btn" class="btn btn-soft" type="button">استرجاع من Firestore</button>
+                </div>
+              </div>
+
+              <button class="btn btn-primary admin-only" type="submit">حفظ الإعدادات</button>
+            </form>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <script type="module" src="assets/js/app.js"></script>
+  </body>
+</html>
+

@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>البيع والحجز | Lizan Accounting</title>
+    <link rel="stylesheet" href="assets/css/style.css" />
+  </head>
+  <body data-page="sales" class="app-page">
+    <div class="layout">
+      <aside id="sidebar" class="sidebar"></aside>
+
+      <div class="layout-main">
+        <header id="topbar" class="topbar"></header>
+
+        <main class="page-content stack gap-lg">
+          <section class="glass-card stack gap-md">
+            <div class="tabs">
+              <button id="tab-sale" class="tab-btn active" type="button">بيع</button>
+              <button id="tab-booking" class="tab-btn" type="button">حجز</button>
+            </div>
+
+            <article id="sale-panel" class="stack gap-md">
+              <h2>عملية بيع</h2>
+
+              <div class="grid-two">
+                <div class="stack gap-sm">
+                  <label class="field">
+                    <span>العميل</span>
+                    <div class="grid-two">
+                      <input
+                        id="sale-customer-input"
+                        list="customer-list"
+                        placeholder="ابحث بالاسم أو رقم الهاتف"
+                      />
+                      <button
+                        id="sale-toggle-new-customer"
+                        class="btn btn-soft align-end"
+                        type="button"
+                        title="إضافة عميل جديد"
+                      >
+                        +
+                      </button>
+                    </div>
+                  </label>
+
+                  <div id="sale-new-customer-fields" class="grid-two hidden">
+                    <label class="field">
+                      <span>اسم عميل جديد</span>
+                      <input id="new-customer-name" placeholder="الاسم" />
+                    </label>
+                    <label class="field">
+                      <span>رقم الهاتف</span>
+                      <input
+                        id="new-customer-phone"
+                        type="tel"
+                        inputmode="numeric"
+                        autocomplete="tel"
+                        minlength="11"
+                        maxlength="11"
+                        pattern="[0-9]{11}"
+                        placeholder="11 رقم"
+                      />
+                    </label>
+                    <button id="add-customer-btn" class="btn btn-primary align-end" type="button">
+                      حفظ العميل واستخدامه في البيع
+                    </button>
+                  </div>
+                </div>
+
+                <div class="stack gap-sm">
+                  <label class="field">
+                    <span>المنتج</span>
+                    <select id="sale-product-select"></select>
+                  </label>
+                  <div class="grid-two">
+                    <label class="field">
+                      <span>سعر البيع</span>
+                      <input id="sale-product-price" type="number" readonly />
+                    </label>
+                    <label class="field">
+                      <span>الكمية</span>
+                      <input id="sale-product-qty" type="number" min="1" value="1" />
+                    </label>
+                  </div>
+                  <button id="add-sale-item-btn" class="btn btn-primary" type="button">إضافة إلى السلة</button>
+                </div>
+              </div>
+
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>المنتج</th>
+                      <th>السعر</th>
+                      <th>الكمية</th>
+                      <th>الإجمالي</th>
+                      <th>إجراء</th>
+                    </tr>
+                  </thead>
+                  <tbody id="sale-cart-body"></tbody>
+                </table>
+              </div>
+
+              <div class="grid-three">
+                <label class="field">
+                  <span>الخصم %</span>
+                  <input id="sale-discount-percent" type="number" min="0" max="100" step="0.1" value="0" />
+                </label>
+                <label class="field">
+                  <span>الضريبة %</span>
+                  <input id="sale-tax-percent" type="number" min="0" max="100" step="0.1" value="0" />
+                </label>
+                <label class="field">
+                  <span>حالة الدفع</span>
+                  <select id="sale-payment-status">
+                    <option value="paid">مدفوع بالكامل</option>
+                    <option value="partial">دفعة جزئية</option>
+                    <option value="unpaid">غير مدفوع</option>
+                  </select>
+                </label>
+              </div>
+
+              <div class="grid-two">
+                <p class="total-label">
+                  الإجمالي بعد الخصم والضريبة:
+                  <strong id="sale-total">0</strong>
+                </p>
+                <label class="field">
+                  <span>المبلغ المدفوع</span>
+                  <input id="sale-paid-amount" type="number" min="0" step="0.01" value="0" />
+                </label>
+              </div>
+
+              <div class="actions-row">
+                <button id="execute-sale-btn" class="btn btn-success" type="button">تنفيذ البيع وإنشاء الفاتورة</button>
+              </div>
+            </article>
+
+            <article id="booking-panel" class="stack gap-md hidden">
+              <h2>عملية حجز</h2>
+
+              <div class="grid-two">
+                <div class="stack gap-sm">
+                  <label class="field">
+                    <span>العميل</span>
+                    <div class="grid-two">
+                      <input
+                        id="booking-customer-input"
+                        list="customer-list"
+                        placeholder="ابحث بالاسم أو رقم الهاتف"
+                      />
+                      <button
+                        id="booking-toggle-new-customer"
+                        class="btn btn-soft align-end"
+                        type="button"
+                        title="إضافة عميل جديد"
+                      >
+                        +
+                      </button>
+                    </div>
+                  </label>
+
+                  <div id="booking-new-customer-fields" class="grid-two hidden">
+                    <label class="field">
+                      <span>اسم عميل جديد</span>
+                      <input id="booking-new-customer-name" placeholder="الاسم" />
+                    </label>
+                    <label class="field">
+                      <span>رقم الهاتف</span>
+                      <input
+                        id="booking-new-customer-phone"
+                        type="tel"
+                        inputmode="numeric"
+                        minlength="11"
+                        maxlength="11"
+                        pattern="[0-9]{11}"
+                        placeholder="11 رقم"
+                      />
+                    </label>
+                    <button id="booking-add-customer-btn" class="btn btn-primary align-end" type="button">
+                      حفظ العميل واستخدامه في الحجز
+                    </button>
+                  </div>
+                </div>
+
+                <div class="stack gap-sm">
+                  <label class="field">
+                    <span>الموظف</span>
+                    <select id="booking-employee-select"></select>
+                  </label>
+                  <label class="field">
+                    <span>الخدمة</span>
+                    <select id="booking-service-select"></select>
+                  </label>
+                  <div class="grid-three">
+                    <label class="field">
+                      <span>تاريخ الجلسة</span>
+                      <input id="booking-date" type="date" />
+                    </label>
+                    <label class="field">
+                      <span>وقت الجلسة</span>
+                      <input id="booking-time" type="time" step="900" />
+                    </label>
+                    <label class="field">
+                      <span>عدد الجلسات</span>
+                      <input id="booking-sessions-count" type="number" min="1" value="1" />
+                    </label>
+                    <button id="add-booking-session-btn" class="btn btn-primary align-end" type="button">
+                      إضافة جلسة
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>الخدمة</th>
+                      <th>التاريخ</th>
+                      <th>عدد الجلسات</th>
+                      <th>السعر</th>
+                      <th>الإجمالي</th>
+                      <th>إجراء</th>
+                    </tr>
+                  </thead>
+                  <tbody id="booking-cart-body"></tbody>
+                </table>
+              </div>
+
+              <div class="actions-row">
+                <p class="total-label">الإجمالي: <strong id="booking-total">0</strong></p>
+                <button id="execute-booking-btn" class="btn btn-success" type="button">
+                  تنفيذ الحجز وإنشاء الفاتورة
+                </button>
+              </div>
+            </article>
+          </section>
+
+          <section class="glass-card stack gap-sm">
+            <div class="section-head">
+              <h2>جدول العمليات</h2>
+              <div class="filters-inline">
+                <label class="field inline-field">
+                  <span>النوع</span>
+                  <select id="operations-type-filter">
+                    <option value="all">الكل</option>
+                    <option value="sale">بيع</option>
+                    <option value="booking">حجز</option>
+                  </select>
+                </label>
+                <label class="field inline-field">
+                  <span>التاريخ</span>
+                  <select id="operations-date-filter">
+                    <option value="today">اليوم</option>
+                    <option value="tomorrow">غدًا</option>
+                    <option value="dayAfterTomorrow">بعد غد</option>
+                    <option value="all">الكل</option>
+                  </select>
+                </label>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>النوع</th>
+                    <th>العميل</th>
+                    <th>التاريخ</th>
+                    <th>المبلغ</th>
+                    <th>الموظف</th>
+                    <th>الحالة</th>
+                  </tr>
+                </thead>
+                <tbody id="operations-table-body"></tbody>
+              </table>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <datalist id="customer-list"></datalist>
+    <div id="customer-suggestions" class="customer-suggestions hidden" role="listbox" aria-label="اقتراحات العملاء"></div>
+
+    <script type="module" src="assets/js/app.js"></script>
+  </body>
+</html>

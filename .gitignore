@@ -1,0 +1,10 @@
+/.firebase/
+/functions/
+/web-app/
+/dataconnect/
+/123123/
+
+*.log
+Thumbs.db
+.DS_Store
+

@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>المخزون والخدمات | Lizan Accounting</title>
+    <link rel="stylesheet" href="assets/css/style.css" />
+  </head>
+  <body data-page="inventory" class="app-page">
+    <div class="layout">
+      <aside id="sidebar" class="sidebar"></aside>
+
+      <div class="layout-main">
+        <header id="topbar" class="topbar"></header>
+
+        <main class="page-content stack gap-lg">
+          <p id="inventory-readonly-note" class="info-box hidden">
+            لديك صلاحية عرض المخزون فقط. التعديل والإضافة والحذف متاح للإدارة فقط.
+          </p>
+
+          <section class="glass-card stack gap-md">
+            <h2>إدارة المنتجات</h2>
+
+            <form id="product-form" class="stack gap-sm admin-only">
+              <input id="product-id" type="hidden" />
+              <div class="grid-two">
+                <label class="field">
+                  <span>اسم المنتج</span>
+                  <input id="product-name" required />
+                </label>
+                <label class="field">
+                  <span>تاريخ الشراء</span>
+                  <input id="product-purchase-date" type="date" required />
+                </label>
+              </div>
+              <div class="grid-three">
+                <label class="field">
+                  <span>سعر الشراء</span>
+                  <input id="product-cost" type="number" min="0" step="0.01" required />
+                </label>
+                <label class="field">
+                  <span>سعر البيع</span>
+                  <input id="product-price" type="number" min="0" step="0.01" required />
+                </label>
+                <label class="field">
+                  <span>الكمية</span>
+                  <input id="product-qty" type="number" min="0" required />
+                </label>
+              </div>
+              <button id="product-submit-btn" class="btn btn-primary" type="submit">حفظ المنتج</button>
+            </form>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>الاسم</th>
+                    <th>سعر الشراء</th>
+                    <th>سعر البيع</th>
+                    <th>الكمية</th>
+                    <th>الربح المتوقع</th>
+                    <th>تاريخ الشراء</th>
+                    <th class="admin-only">إجراءات</th>
+                  </tr>
+                </thead>
+                <tbody id="products-table-body"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="glass-card stack gap-md">
+            <h2>إدارة الخدمات</h2>
+
+            <form id="service-form" class="stack gap-sm admin-only">
+              <input id="service-id" type="hidden" />
+              <div class="grid-two">
+                <label class="field">
+                  <span>اسم الخدمة</span>
+                  <input id="service-name" required />
+                </label>
+                <label class="field">
+                  <span>سعر الخدمة</span>
+                  <input id="service-price" type="number" min="0" step="0.01" required />
+                </label>
+              </div>
+              <div class="grid-two">
+                <label class="field">
+                  <span>المنتج المرتبط (اختياري)</span>
+                  <select id="service-product-select">
+                    <option value="">بدون منتج</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span>كمية مستهلكة لكل جلسة (اختياري)</span>
+                  <input id="service-consumed-qty" type="number" min="0" step="1" placeholder="0 إذا بدون منتج" />
+                </label>
+              </div>
+              <button id="service-submit-btn" class="btn btn-primary" type="submit">حفظ الخدمة</button>
+            </form>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>الخدمة</th>
+                    <th>السعر</th>
+                    <th>المنتج المرتبط</th>
+                    <th>الاستهلاك/جلسة</th>
+                    <th class="admin-only">إجراءات</th>
+                  </tr>
+                </thead>
+                <tbody id="services-table-body"></tbody>
+              </table>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <script type="module" src="assets/js/app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>تسجيل الدخول | Lizan Accounting</title>
+    <link rel="stylesheet" href="assets/css/style.css" />
+  </head>
+  <body data-page="login" class="login-page">
+    <main class="login-container">
+      <section class="glass-card login-card">
+        <h1>نظام Lizan المحاسبي</h1>
+        <p class="muted-text">تسجيل دخول آمن حسب الصلاحيات</p>
+
+        <form id="login-form" class="stack gap-md">
+          <label class="field">
+            <span>اسم المستخدم</span>
+            <input id="login-username" name="username" type="text" autocomplete="username" required />
+          </label>
+
+          <label class="field">
+            <span>كلمة المرور</span>
+            <input
+              id="login-password"
+              name="password"
+              type="password"
+              autocomplete="current-password"
+              required
+            />
+          </label>
+
+          <button class="btn btn-primary" type="submit">دخول</button>
+        </form>
+
+        <p id="login-error" class="error-text" role="alert" aria-live="polite"></p>
+
+        <div class="hint-box">
+          <p><strong>حساب Admin افتراضي:</strong> <code>admin / admin123</code></p>
+          <p><strong>حساب Employee افتراضي:</strong> <code>employee / emp123</code></p>
+        </div>
+      </section>
+    </main>
+
+    <script type="module" src="assets/js/app.js"></script>
+  </body>
+</html>

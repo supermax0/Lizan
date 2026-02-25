@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>المستخدمون | Lizan Accounting</title>
+    <link rel="stylesheet" href="assets/css/style.css" />
+  </head>
+  <body data-page="users" class="app-page">
+    <div class="layout">
+      <aside id="sidebar" class="sidebar"></aside>
+
+      <div class="layout-main">
+        <header id="topbar" class="topbar"></header>
+
+        <main class="page-content stack gap-lg">
+          <section class="glass-card stack gap-md">
+            <h2>إدارة المستخدمين</h2>
+
+            <form id="user-form" class="stack gap-sm">
+              <div class="grid-two">
+                <label class="field">
+                  <span>الاسم</span>
+                  <input id="user-name" required />
+                </label>
+                <label class="field">
+                  <span>اسم المستخدم</span>
+                  <input id="user-username" required />
+                </label>
+              </div>
+
+              <div class="grid-two">
+                <label class="field">
+                  <span>كلمة المرور</span>
+                  <input id="user-password" type="password" minlength="4" required />
+                </label>
+                <label class="field">
+                  <span>الصلاحية</span>
+                  <select id="user-role" required>
+                    <option value="sales">Sales</option>
+                    <option value="reception">Reception</option>
+                    <option value="accountant">Accountant</option>
+                    <option value="admin">Admin</option>
+                    <option value="super_admin">Super Admin</option>
+                  </select>
+                </label>
+              </div>
+
+              <button class="btn btn-primary" type="submit">إضافة مستخدم</button>
+            </form>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>الاسم</th>
+                    <th>اسم المستخدم</th>
+                    <th>الصلاحية</th>
+                    <th>تاريخ الإنشاء</th>
+                    <th>إجراء</th>
+                  </tr>
+                </thead>
+                <tbody id="users-table-body"></tbody>
+              </table>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <script type="module" src="assets/js/app.js"></script>
+  </body>
+</html>

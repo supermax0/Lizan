@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>التقارير | Lizan Accounting</title>
+    <link rel="stylesheet" href="assets/css/style.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  </head>
+  <body data-page="reports" class="app-page">
+    <div class="layout">
+      <aside id="sidebar" class="sidebar"></aside>
+
+      <div class="layout-main">
+        <header id="topbar" class="topbar"></header>
+
+        <main class="page-content stack gap-lg">
+          <section class="glass-card stack gap-sm">
+            <div class="section-head">
+              <h2>التقارير المالية</h2>
+              <div class="filters-inline">
+                <label class="field inline-field">
+                  <span>الفترة</span>
+                  <select id="reports-period">
+                    <option value="daily">يومي</option>
+                    <option value="weekly">أسبوعي</option>
+                    <option value="monthly">شهري</option>
+                    <option value="yearly">سنوي</option>
+                  </select>
+                </label>
+                <button id="reports-export-json" class="btn btn-soft admin-only" type="button">تصدير JSON</button>
+                <button id="reports-export-csv" class="btn btn-soft admin-only" type="button">تصدير CSV</button>
+              </div>
+            </div>
+
+            <div class="stats-grid">
+              <article class="stat-card">
+                <h3>إجمالي الإيرادات</h3>
+                <p id="reports-income">0</p>
+              </article>
+              <article class="stat-card">
+                <h3>إجمالي المصاريف</h3>
+                <p id="reports-expenses">0</p>
+              </article>
+              <article class="stat-card admin-only">
+                <h3>إجمالي الربح</h3>
+                <p id="reports-gross-profit">0</p>
+              </article>
+              <article class="stat-card admin-only">
+                <h3>صافي الربح</h3>
+                <p id="reports-net-profit">0</p>
+              </article>
+              <article class="stat-card admin-only">
+                <h3>هامش الربح</h3>
+                <p id="reports-margin">0%</p>
+              </article>
+              <article class="stat-card admin-only">
+                <h3>نسبة المصاريف من الإيرادات</h3>
+                <p id="reports-expense-ratio">0%</p>
+              </article>
+            </div>
+          </section>
+
+          <section class="grid-two">
+            <article class="glass-card stack gap-sm">
+              <h2>أفضل المنتجات</h2>
+              <ul id="top-products-list" class="list-reset"></ul>
+            </article>
+            <article class="glass-card stack gap-sm">
+              <h2>أكثر الخدمات طلبًا</h2>
+              <ul id="top-services-list" class="list-reset"></ul>
+            </article>
+          </section>
+
+          <section class="glass-card stack gap-sm">
+            <h2>تحليل تفاعلي</h2>
+            <canvas id="reports-chart" height="120"></canvas>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <script type="module" src="assets/js/app.js"></script>
+  </body>
+</html>

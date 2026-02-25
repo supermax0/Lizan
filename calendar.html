@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>تقويم الحجوزات | Lizan Accounting</title>
+    <link rel="stylesheet" href="assets/css/style.css" />
+  </head>
+  <body data-page="calendar" class="app-page">
+    <div class="layout">
+      <aside id="sidebar" class="sidebar"></aside>
+
+      <div class="layout-main">
+        <header id="topbar" class="topbar"></header>
+
+        <main class="page-content stack gap-lg">
+          <section class="glass-card stack gap-md">
+            <div class="section-head">
+              <h2>تقويم الحجوزات</h2>
+              <div class="filters-inline">
+                <label class="field inline-field">
+                  <span>نطاق العرض</span>
+                  <select id="calendar-range">
+                    <option value="today">اليوم</option>
+                    <option value="tomorrow" selected>غدًا</option>
+                    <option value="week">هذا الأسبوع</option>
+                    <option value="month">هذا الشهر</option>
+                    <option value="all">الكل</option>
+                  </select>
+                </label>
+                <label class="field inline-field">
+                  <span>الموظف</span>
+                  <select id="calendar-employee">
+                    <option value="all">الكل</option>
+                  </select>
+                </label>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>التاريخ</th>
+                    <th>العميل</th>
+                    <th>الخدمات</th>
+                    <th>عدد الجلسات</th>
+                    <th>الموظف</th>
+                    <th>المبلغ</th>
+                    <th>تاريخ الإنشاء</th>
+                    <th>تذكير واتساب</th>
+                  </tr>
+                </thead>
+                <tbody id="calendar-table-body"></tbody>
+              </table>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <script type="module" src="assets/js/app.js"></script>
+  </body>
+</html>
+

@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>الصندوق النقدي | Lizan Accounting</title>
+    <link rel="stylesheet" href="assets/css/style.css" />
+  </head>
+  <body data-page="cashbox" class="app-page">
+    <div class="layout">
+      <aside id="sidebar" class="sidebar"></aside>
+
+      <div class="layout-main">
+        <header id="topbar" class="topbar"></header>
+
+        <main class="page-content stack gap-lg">
+          <section class="glass-card stack gap-md">
+            <div class="section-head">
+              <h2>ملخص الصندوق النقدي</h2>
+              <label class="field inline-field">
+                <span>تاريخ اليوم</span>
+                <input id="cashbox-date" type="date" />
+              </label>
+            </div>
+
+            <div class="stats-grid">
+              <article class="stat-card">
+                <h3>رصيد افتتاحي متراكم</h3>
+                <p id="cashbox-opening-balance">0</p>
+              </article>
+              <article class="stat-card">
+                <h3>إجمالي المقبوضات</h3>
+                <p id="cashbox-total-in">0</p>
+              </article>
+              <article class="stat-card">
+                <h3>إجمالي المصاريف</h3>
+                <p id="cashbox-total-out">0</p>
+              </article>
+              <article class="stat-card">
+                <h3>رصيد الإغلاق المتوقع</h3>
+                <p id="cashbox-closing-balance">0</p>
+              </article>
+            </div>
+
+            <div class="grid-two">
+              <label class="field">
+                <span>الرصيد الفعلي في الدرج</span>
+                <input id="cashbox-actual-balance" type="number" step="0.01" />
+              </label>
+              <div class="field">
+                <span>الفرق النقدي</span>
+                <p class="total-label"><strong id="cashbox-difference">0</strong></p>
+              </div>
+            </div>
+          </section>
+
+          <section class="glass-card stack gap-sm">
+            <h2>حركات اليوم</h2>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>الوقت</th>
+                    <th>النوع</th>
+                    <th>الاتجاه</th>
+                    <th>المبلغ</th>
+                    <th>الموظف</th>
+                  </tr>
+                </thead>
+                <tbody id="cashbox-entries-body"></tbody>
+              </table>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <script type="module" src="assets/js/app.js"></script>
+  </body>
+</html>
+

@@ -1,0 +1,114 @@
+أريد تطوير ميزة تسجيل دخول موظفين مشروطة بالموقع الجغرافي داخل موقعي.
+
+المتطلبات التقنية:
+
+استخدام Firebase فقط (Authentication + Firestore + Cloud Functions)
+
+بدون أي Backend تقليدي (لا Flask ولا Node)
+
+استخدام Email/Password Authentication
+
+دعم HTTPS فقط
+
+الكود يجب أن يكون HTML + CSS + JavaScript نظيف ومنظم
+
+كتابة الكود كامل وليس مجرد شرح
+
+المطلوب تنفيذه بالتفصيل:
+
+عند محاولة تسجيل الدخول:
+
+جلب الموقع الجغرافي باستخدام Geolocation API
+
+حساب المسافة بين موقع المستخدم وموقع الشركة
+
+استخدام Haversine Formula لحساب المسافة بدقة
+
+إحداثيات الشركة:
+
+يجب وضع متغيرات ثابتة:
+OFFICE_LAT
+OFFICE_LON
+ALLOWED_RADIUS (بالمتر)
+
+منطق التحقق:
+
+إذا كانت المسافة <= ALLOWED_RADIUS:
+يسمح بتسجيل الدخول عبر Firebase Auth
+تسجيل محاولة ناجحة داخل Firestore collection باسم:
+login_attempts
+
+إذا كانت المسافة > ALLOWED_RADIUS:
+منع تسجيل الدخول
+تسجيل محاولة مرفوضة داخل Firestore
+عرض رسالة:
+"عذراً، أنت لست داخل موقع الشركة"
+
+هيكل Firestore:
+collection: login_attempts
+fields:
+
+username
+
+lat
+
+lon
+
+distance
+
+status (success / blocked)
+
+timestamp (serverTimestamp)
+
+إنشاء Cloud Function:
+
+تعمل عند إضافة document جديد في login_attempts
+
+إذا كان status = blocked:
+ترسل إشعار Telegram للأدمن
+يحتوي على:
+اسم الموظف
+المسافة
+رابط Google Maps مباشر للموقع
+
+الأمان:
+
+لا تعتمد فقط على Frontend
+
+إنشاء Cloud Function Callable تتحقق من الموقع قبل إصدار Custom Auth Token
+
+منع أي محاولة bypass من DevTools
+
+كتابة Security Rules آمنة لـ Firestore
+
+المطلوب إخراجه:
+
+index.html كامل
+
+ملف JS منظم
+
+Cloud Function كاملة
+
+Security Rules
+
+شرح خطوات النشر firebase deploy
+
+أفضل الممارسات الأمنية
+
+اقتراح تحسينات مستقبلية
+
+تحسينات إضافية احترافية:
+
+تسجيل IP
+
+تسجيل User Agent
+
+عرض خريطة للمحاولات داخل لوحة الأدمن
+
+دعم RTL
+
+تصميم حديث (Dark / Light Mode)
+
+Toast Notifications بدل alert
+
+أريد الكود جاهز للإنتاج وليس مثال تعليمي مبسط.

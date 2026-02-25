@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>لوحة التحكم | Lizan Accounting</title>
+    <link rel="stylesheet" href="assets/css/style.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  </head>
+  <body data-page="dashboard" class="app-page">
+    <div class="layout">
+      <aside id="sidebar" class="sidebar"></aside>
+
+      <div class="layout-main">
+        <header id="topbar" class="topbar"></header>
+
+        <main class="page-content stack gap-lg">
+          <section class="glass-card stack gap-sm">
+            <div class="section-head">
+              <h2>نظرة عامة</h2>
+              <label class="field inline-field">
+                <span>فلترة التاريخ</span>
+                <select id="dashboard-date-filter">
+                  <option value="today">اليوم</option>
+                  <option value="tomorrow">غدًا</option>
+                  <option value="dayAfterTomorrow">بعد غد</option>
+                  <option value="all">الكل</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="stats-grid">
+              <article class="stat-card">
+                <h3>إجمالي المبيعات</h3>
+                <p id="card-sales-total">0</p>
+              </article>
+
+              <article class="stat-card admin-only">
+                <h3>إجمالي الأرباح</h3>
+                <p id="card-profit-total">0</p>
+              </article>
+
+              <article class="stat-card">
+                <h3>عدد الحجوزات</h3>
+                <p id="card-bookings-count">0</p>
+              </article>
+
+              <article class="stat-card">
+                <h3>عدد المنتجات</h3>
+                <p id="card-products-count">0</p>
+              </article>
+
+              <article class="stat-card admin-only">
+                <h3>متوسط قيمة الفاتورة</h3>
+                <p id="card-average-invoice">0</p>
+              </article>
+
+              <article class="stat-card admin-only">
+                <h3>نسبة النمو الأسبوعي</h3>
+                <p id="card-growth-rate">0%</p>
+              </article>
+            </div>
+          </section>
+
+          <section class="glass-card stack gap-sm">
+            <h2>تنبيه حجوزات غدًا</h2>
+            <div id="dashboard-tomorrow-bookings" class="tomorrow-bookings-alert"></div>
+          </section>
+
+          <section class="grid-two">
+            <article class="glass-card stack gap-sm">
+              <h2>تنبيه نقص المخزون</h2>
+              <ul id="low-stock-list" class="list-reset"></ul>
+            </article>
+
+            <article class="glass-card stack gap-sm">
+              <h2>الرسم البياني الأسبوعي</h2>
+              <canvas id="dashboard-weekly-chart" height="130"></canvas>
+            </article>
+          </section>
+
+          <section class="glass-card stack gap-sm">
+            <h2>آخر العمليات</h2>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>النوع</th>
+                    <th>العميل</th>
+                    <th>التاريخ</th>
+                    <th>المبلغ</th>
+                    <th>الموظف</th>
+                    <th>الحالة</th>
+                  </tr>
+                </thead>
+                <tbody id="dashboard-operations-body"></tbody>
+              </table>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <script type="module" src="assets/js/app.js"></script>
+  </body>
+</html>

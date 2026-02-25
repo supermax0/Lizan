@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>العروض | Lizan Accounting</title>
+    <link rel="stylesheet" href="assets/css/style.css" />
+  </head>
+  <body data-page="offers" class="app-page">
+    <div class="layout">
+      <aside id="sidebar" class="sidebar"></aside>
+
+      <div class="layout-main">
+        <header id="topbar" class="topbar"></header>
+
+        <main class="page-content stack gap-lg">
+          <section class="glass-card stack gap-md">
+            <div class="section-head">
+              <h2>العروض</h2>
+              <button id="offers-send-whatsapp-all" class="btn btn-primary" type="button">
+                إرسال العروض لكل العملاء عبر واتساب
+              </button>
+            </div>
+
+            <div class="offers-forms stack gap-lg">
+              <div class="glass-card stack gap-sm offers-form-block">
+                <h3>إضافة فئة عروض</h3>
+                <form id="offer-category-form" class="stack gap-sm">
+                  <div class="grid-two">
+                    <label class="field">
+                      <span>عنوان الفئة</span>
+                      <input id="category-title" required placeholder="مثال: عروض الفلر" />
+                    </label>
+                    <label class="field">
+                      <span>الأيقونة (إيموجي)</span>
+                      <input id="category-icon" placeholder="💋 أو ✨" maxlength="4" />
+                    </label>
+                  </div>
+                  <button class="btn btn-soft" type="submit">إضافة الفئة</button>
+                </form>
+              </div>
+
+              <div class="glass-card stack gap-sm offers-form-block">
+                <h3>إضافة عرض ضمن فئة</h3>
+                <form id="offers-form" class="stack gap-sm">
+                  <div class="grid-two">
+                    <label class="field">
+                      <span>الفئة</span>
+                      <select id="offer-category" required>
+                        <option value="">اختر الفئة</option>
+                      </select>
+                    </label>
+                    <label class="field">
+                      <span>اسم العرض / الخدمة</span>
+                      <input id="offer-title" required placeholder="مثال: فلر شفه الكوري" />
+                    </label>
+                  </div>
+                  <div class="grid-two">
+                    <label class="field">
+                      <span>السعر أو القيمة</span>
+                      <input id="offer-price" type="number" min="0" step="1" placeholder="مثال: 25" />
+                    </label>
+                    <label class="field">
+                      <span>الحالة</span>
+                      <label class="toggle">
+                        <input id="offer-active" type="checkbox" checked />
+                        <span class="toggle-track"></span>
+                        <span class="toggle-label">مفعّل</span>
+                      </label>
+                    </label>
+                  </div>
+                  <button class="btn btn-primary" type="submit">إضافة العرض</button>
+                </form>
+              </div>
+            </div>
+          </section>
+
+          <section class="offers-catalog" id="offers-catalog">
+            <!-- يُملأ بالكروت من JS -->
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <script type="module" src="assets/js/app.js"></script>
+  </body>
+</html>
