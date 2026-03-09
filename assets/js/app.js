@@ -369,7 +369,7 @@ class AccountingApp {
       return;
     }
 
-    form.addEventListener("submit", (event) => {
+    form.addEventListener("submit", async (event) => {
       event.preventDefault();
       errorElement.textContent = "";
 
@@ -377,7 +377,7 @@ class AccountingApp {
       const password = document.getElementById("login-password")?.value || "";
 
       try {
-        AuthService.login(username, password);
+        await AuthService.login(username, password);
         window.location.href = "index.html";
       } catch (error) {
         errorElement.textContent = error.message || "فشل تسجيل الدخول.";
@@ -1960,7 +1960,7 @@ class AccountingApp {
     const form = document.getElementById("user-form");
     form?.addEventListener("submit", (event) => {
       event.preventDefault();
-      this.saveUser();
+      void this.saveUser();
     });
 
     document.getElementById("users-table-body")?.addEventListener("click", (event) => {
@@ -1974,14 +1974,14 @@ class AccountingApp {
     this.renderUsersTable();
   }
 
-  saveUser() {
+  async saveUser() {
     const name = document.getElementById("user-name")?.value?.trim() || "";
     const username = document.getElementById("user-username")?.value?.trim() || "";
     const password = document.getElementById("user-password")?.value || "";
     const role = document.getElementById("user-role")?.value || "employee";
 
     try {
-      StorageService.addUser({ name, username, password, role }, this.user.id);
+      await StorageService.addUser({ name, username, password, role }, this.user.id);
       document.getElementById("user-form")?.reset();
       this.renderUsersTable();
       UIService.toast("تمت إضافة المستخدم.", "success");
@@ -2838,10 +2838,10 @@ class AccountingApp {
           this.renderSalesOperationsTable?.();
           break;
         case "inventory":
-          this.renderInventoryTable?.();
+          this.renderInventory?.();
           break;
         case "expenses":
-          this.renderExpensesTable?.();
+          this.renderExpenses?.();
           break;
         case "reports":
           this.renderReports?.();
@@ -2853,13 +2853,13 @@ class AccountingApp {
           this.renderUsersTable?.();
           break;
         case "offers":
-          this.renderOffersTable?.();
+          this.renderOffersCatalog?.();
           break;
         case "calendar":
           this.renderCalendar?.();
           break;
         case "cashbox":
-          this.renderCashboxTable?.();
+          this.renderCashbox?.();
           break;
         case "logs":
           this.renderLogsTable?.();
@@ -2871,17 +2871,6 @@ class AccountingApp {
       // في حال خطأ غير متوقع لا نوقف التطبيق
     }
   }
-}
-
-function waitForFirebaseUserOnce() {
-  const existing = getFirebaseUser();
-  if (existing) return Promise.resolve(existing);
-  return new Promise((resolve) => {
-    const unsub = onAuthChange((user) => {
-      unsub();
-      resolve(user);
-    });
-  });
 }
 
 document.addEventListener("DOMContentLoaded", () => {

@@ -43,7 +43,7 @@ export class AuthService {
     localStorage.removeItem(STORAGE_KEYS.SESSION);
   }
 
-  static login(username, password) {
+  static async login(username, password) {
     StorageService.initialize();
     const users = StorageService.getUsers();
     const normalized = Utils.normalizeText(username);
@@ -53,9 +53,14 @@ export class AuthService {
       throw new Error("اسم المستخدم أو كلمة المرور غير صحيحة.");
     }
 
-    const expectedHash = Utils.simpleHash(password);
-    if (user.passwordHash !== expectedHash) {
+    const matches = await Utils.verifyPassword(user.passwordHash, password);
+    if (!matches) {
       throw new Error("اسم المستخدم أو كلمة المرور غير صحيحة.");
+    }
+
+    // ترحيل تلقائي للحسابات القديمة ذات hash البسيط.
+    if (Utils.isLegacyPasswordHash(user.passwordHash) && Utils.supportsSecurePasswordHashing()) {
+      await StorageService.upgradeUserPasswordHash(user.id, password, user.id);
     }
 
     const session = {

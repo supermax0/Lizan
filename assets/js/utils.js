@@ -1,4 +1,25 @@
 export class Utils {
+  static supportsSecurePasswordHashing() {
+    return Boolean(window.crypto?.subtle && window.crypto?.getRandomValues);
+  }
+
+  static bytesToHex(bytes) {
+    return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
+  }
+
+  static timingSafeEqual(a, b) {
+    const left = String(a ?? "");
+    const right = String(b ?? "");
+    if (left.length !== right.length) {
+      return false;
+    }
+    let mismatch = 0;
+    for (let idx = 0; idx < left.length; idx += 1) {
+      mismatch |= left.charCodeAt(idx) ^ right.charCodeAt(idx);
+    }
+    return mismatch === 0;
+  }
+
   static uuid() {
     if (window.crypto && typeof window.crypto.randomUUID === "function") {
       return window.crypto.randomUUID();
@@ -124,6 +145,55 @@ export class Utils {
       hash |= 0;
     }
     return `h-${Math.abs(hash)}`;
+  }
+
+  static isLegacyPasswordHash(storedHash) {
+    return typeof storedHash === "string" && !storedHash.startsWith("v2$");
+  }
+
+  static async hashPassword(plainText) {
+    const normalized = String(plainText ?? "");
+    if (!this.supportsSecurePasswordHashing()) {
+      return this.simpleHash(normalized);
+    }
+
+    const saltBytes = new Uint8Array(16);
+    window.crypto.getRandomValues(saltBytes);
+    const saltHex = this.bytesToHex(saltBytes);
+    const payload = new TextEncoder().encode(`${saltHex}:${normalized}`);
+    const digest = await window.crypto.subtle.digest("SHA-256", payload);
+    const hashHex = this.bytesToHex(new Uint8Array(digest));
+    return `v2$${saltHex}$${hashHex}`;
+  }
+
+  static async verifyPassword(storedHash, plainText) {
+    const normalized = String(plainText ?? "");
+    if (typeof storedHash !== "string" || storedHash.length === 0) {
+      return false;
+    }
+
+    if (!storedHash.startsWith("v2$")) {
+      return this.timingSafeEqual(storedHash, this.simpleHash(normalized));
+    }
+
+    if (!this.supportsSecurePasswordHashing()) {
+      return false;
+    }
+
+    const parts = storedHash.split("$");
+    if (parts.length !== 3) {
+      return false;
+    }
+
+    const [, saltHex, expectedHashHex] = parts;
+    if (!saltHex || !expectedHashHex) {
+      return false;
+    }
+
+    const payload = new TextEncoder().encode(`${saltHex}:${normalized}`);
+    const digest = await window.crypto.subtle.digest("SHA-256", payload);
+    const actualHashHex = this.bytesToHex(new Uint8Array(digest));
+    return this.timingSafeEqual(expectedHashHex, actualHashHex);
   }
 
   static escapeHtml(value) {

@@ -1,17 +1,15 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-
     match /lizanBackups/shared {
-      allow read, write: if true;
+      allow read: if true;
+      allow write: if
+        request.resource.data.keys().hasOnly(["json", "updatedAt"]) &&
+        request.resource.data.keys().hasAll(["json", "updatedAt"]) &&
+        request.resource.data.json is string &&
+        request.resource.data.json.size() <= 1048576 &&
+        request.resource.data.updatedAt is string;
     }
-
-  }
-}
-
-rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
 
     // بيانات نظام Lizan (مزامنة بين المتصفحات)
     match /lizanApp/data {
