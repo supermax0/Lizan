@@ -280,16 +280,18 @@ export class StorageService {
     });
   }
 
-  static addUser({ name, username, password, role }, actorUserId = null) {
+  static async addUser({ name, username, password, role }, actorUserId = null) {
+    const cleanName = String(name ?? "").trim();
+    const cleanUsername = String(username ?? "").trim();
+    const cleanRole = role || "sales";
+
+    if (!cleanName || !cleanUsername || !password) {
+      throw new Error("بيانات المستخدم غير مكتملة.");
+    }
+
+    const passwordHash = await Utils.hashPassword(password);
+
     return this.transaction((db) => {
-      const cleanName = String(name ?? "").trim();
-      const cleanUsername = String(username ?? "").trim();
-      const cleanRole = role || "sales";
-
-      if (!cleanName || !cleanUsername || !password) {
-        throw new Error("بيانات المستخدم غير مكتملة.");
-      }
-
       const normalizedUsername = Utils.normalizeText(cleanUsername);
       const exists = db.users.some((user) => Utils.normalizeText(user.username) === normalizedUsername);
       if (exists) {
@@ -300,7 +302,7 @@ export class StorageService {
         id: Utils.uuid(),
         name: cleanName,
         username: cleanUsername,
-        passwordHash: Utils.simpleHash(password),
+        passwordHash,
         role: cleanRole,
         branchId: "default",
         createdAt: Utils.nowISO(),
@@ -309,6 +311,25 @@ export class StorageService {
       db.users.push(user);
       this.appendLog(db, "user.add", { targetUserId: user.id, username: user.username, role: user.role }, actorUserId);
       return user;
+    });
+  }
+
+  static async upgradeUserPasswordHash(userId, plainPassword, actorUserId = null) {
+    if (!userId || !plainPassword) {
+      return null;
+    }
+
+    const nextHash = await Utils.hashPassword(plainPassword);
+
+    return this.transaction((db) => {
+      const target = db.users.find((entry) => entry.id === userId);
+      if (!target) {
+        return null;
+      }
+      target.passwordHash = nextHash;
+      target.updatedAt = Utils.nowISO();
+      this.appendLog(db, "user.password.upgrade_hash", { targetUserId: userId }, actorUserId);
+      return target;
     });
   }
 
